@@ -1,0 +1,44 @@
+<article class="recipe-card">
+    <div class="recipe-card-media">
+        <a href="{% url 'recipes:recipe_detail' recipe.pk %}" class="recipe-card-image-link">
+            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="recipe-card-image" loading="lazy">
+        </a>
+        <span class="badge-category">{{ recipe.category }}</span>
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'recipes:toggle_favourite' recipe.pk %}" method="post" class="fav-card-form js-favourite-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button
+                    type="submit"
+                    class="fav-icon-btn {% if recipe.pk in favourite_ids %}is-saved{% endif %}"
+                    aria-label="{% if recipe.pk in favourite_ids %}Remove from favourites{% else %}Save to favourites{% endif %}"
+                    title="{% if recipe.pk in favourite_ids %}Saved in Favourites{% else %}Save to Favourites{% endif %}">
+                    <span class="heart-symbol">{% if recipe.pk in favourite_ids %}&#9829;{% else %}&#9825;{% endif %}</span>
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="recipe-card-body">
+        <div class="recipe-meta-row">
+            <span class="meta-item">{{ recipe.cooking_time }} min</span>
+            <span class="meta-dot">&bull;</span>
+            <span class="meta-item">By {{ recipe.author.username }}</span>
+        </div>
+
+        <h3 class="recipe-card-title">
+            <a href="{% url 'recipes:recipe_detail' recipe.pk %}">{{ recipe.title }}</a>
+        </h3>
+
+        <div class="recipe-card-footer">
+            <a href="{% url 'recipes:recipe_detail' recipe.pk %}" class="read-more-link">Read Recipe &rarr;</a>
+            {% if show_owner_actions and user == recipe.author %}
+                <div class="owner-mini-actions">
+                    <a href="{% url 'recipes:recipe_edit' recipe.pk %}" class="mini-action-link">Edit</a>
+                    <a href="{% url 'recipes:recipe_delete' recipe.pk %}" class="mini-action-link mini-action-danger">Delete</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</article>

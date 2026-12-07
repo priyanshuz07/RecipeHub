@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ recipe.title }} — RecipeHub{% endblock %}
+
+{% block content %}
+<section class="form-page-section">
+    <div class="container container-narrow">
+        <div class="editorial-form-card delete-confirm-card">
+            <p class="kicker">Confirm Deletion</p>
+            <h1 class="form-page-title">Remove "{{ recipe.title }}"?</h1>
+            <p class="form-page-subtitle">This action cannot be undone. The recipe and its saved favourite entries will be permanently removed.</p>
+
+            {% if recipe.image %}
+                <div class="delete-preview">
+                    <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                </div>
+            {% endif %}
+
+            <form method="post" class="form-actions">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Yes, Delete Recipe</button>
+                <a href="{% url 'recipes:recipe_detail' recipe.pk %}" class="btn btn-outline">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ recipe.title }} — RecipeHub{% endblock %}
+
+{% block content %}
+<article class="recipe-detail-page">
+    <div class="container">
+        <div class="breadcrumb-row">
+            <a href="{% url 'recipes:home' %}" class="back-link">&larr; Back to All Recipes</a>
+            <a href="{% url 'recipes:home' %}?category={{ recipe.category|urlencode }}" class="badge-category-inline">{{ recipe.category }}</a>
+        </div>
+
+        <header class="detail-header">
+            <h1 class="detail-title">{{ recipe.title }}</h1>
+            <div class="detail-meta-bar">
+                <span>By <strong>{{ recipe.author.username }}</strong></span>
+                <span class="meta-dot">&bull;</span>
+                <span>Cooking Time: <strong>{{ recipe.cooking_time }} min</strong></span>
+                <span class="meta-dot">&bull;</span>
+                <span>Published {{ recipe.created_at|date:"M j, Y" }}</span>
+            </div>
+
+            <div class="detail-action-bar">
+                {% if user.is_authenticated %}
+                    <form action="{% url 'recipes:toggle_favourite' recipe.pk %}" method="post" class="inline-form js-favourite-form" data-detail="true">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'recipes:recipe_detail' recipe.pk %}">
+                        <button type="submit" class="btn {% if is_favourite %}btn-saved{% else %}btn-outline{% endif %} js-fav-detail-btn">
+                            <span class="heart-symbol">{% if is_favourite %}&#9829;{% else %}&#9825;{% endif %}</span>
+                            <span class="fav-btn-text">{% if is_favourite %}Saved in Favourites{% else %}Save to Favourites{% endif %}</span>
+                            (<span class="fav-count">{{ favourite_count }}</span>)
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'recipes:login' %}?next={% url 'recipes:recipe_detail' recipe.pk %}" class="btn btn-outline">
+                        &#9825; Login to Save ({{ favourite_count }})
+                    </a>
+                {% endif %}
+
+                {% if is_owner %}
+                    <a href="{% url 'recipes:recipe_edit' recipe.pk %}" class="btn btn-primary">Edit Recipe</a>
+                    <a href="{% url 'recipes:recipe_delete' recipe.pk %}" class="btn btn-danger-outline">Delete Recipe</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <figure class="detail-hero-figure">
+            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="detail-hero-image">
+        </figure>
+
+        <div class="detail-spread">
+            <aside class="ingredients-panel">
+                <h2 class="panel-heading">Ingredients</h2>
+                <p class="panel-hint">Tap an item to check it off as you prep.</p>
+                <ul class="ingredients-list">
+                    {% for item in recipe.ingredient_list %}
+                        <li class="ingredient-item">
+                            <label class="ingredient-check">
+                                <input type="checkbox" class="js-ingredient-checkbox">
+                                <span>{{ item }}</span>
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </aside>
+
+            <section class="steps-panel">
+                <h2 class="panel-heading">Preparation Steps</h2>
+                <ol class="steps-list">
+                    {% for step in recipe.step_list %}
+                        <li class="step-item">
+                            <span class="step-number">{{ forloop.counter }}</span>
+                            <p class="step-text">{{ step }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </section>
+        </div>
+    </div>
+</article>
+{% endblock %}

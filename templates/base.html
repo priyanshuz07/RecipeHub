@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RecipeHub — Editorial Recipe Sharing{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% url 'recipes:home' %}" class="brand">
+                <span class="brand-mark">RecipeHub</span>
+                <span class="brand-tagline">Kitchen Journal</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <ul class="nav-list">
+                    <li>
+                        <a href="{% url 'recipes:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Browse</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'recipes:recipe_create' %}" class="nav-link {% if request.resolver_match.url_name == 'recipe_create' %}active{% endif %}">Add Recipe</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'recipes:my_recipes' %}" class="nav-link {% if request.resolver_match.url_name == 'my_recipes' %}active{% endif %}">My Recipes</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'recipes:favourites' %}" class="nav-link {% if request.resolver_match.url_name == 'favourites' %}active{% endif %}">Favourites</a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <div class="nav-auth">
+                    {% if user.is_authenticated %}
+                        <span class="user-greeting">Chef <strong>{{ user.username }}</strong></span>
+                        <form action="{% url 'recipes:logout' %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'recipes:login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">Login</a>
+                        <a href="{% url 'recipes:register' %}" class="btn btn-primary btn-sm">Join Free</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        {% if messages %}
+            <div class="container messages-wrap" id="flashMessages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+                        <span>{{ message }}</span>
+                        <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-brand">RecipeHub</p>
+                <p class="footer-note">An independent culinary journal for home cooks and college kitchens.</p>
+            </div>
+            <div class="footer-links">
+                <a href="{% url 'recipes:home' %}">All Recipes</a>
+                <a href="{% url 'recipes:home' %}?category=Breakfast">Breakfast</a>
+                <a href="{% url 'recipes:home' %}?category=Lunch">Lunch</a>
+                <a href="{% url 'recipes:home' %}?category=Dinner">Dinner</a>
+                <a href="{% url 'recipes:home' %}?category=Snacks">Snacks</a>
+                <a href="{% url 'recipes:home' %}?category=Desserts">Desserts</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

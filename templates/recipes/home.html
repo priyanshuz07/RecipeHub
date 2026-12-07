@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}RecipeHub — Seasonal Home Cooking &amp; Recipes{% endblock %}
+
+{% block content %}
+<section class="editorial-intro">
+    <div class="container">
+        <p class="kicker">The Everyday Table</p>
+        <h1 class="hero-heading">Thoughtful, home-cooked recipes shared by our kitchen community.</h1>
+        <p class="hero-subtext">Explore comforting breakfasts, weekday lunches, slow dinners, crisp snacks, and bakery-worthy desserts.</p>
+
+        <form action="{% url 'recipes:home' %}" method="get" class="search-filter-bar" role="search">
+            <div class="search-input-wrap">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Search recipes by name or category (e.g., Pasta, Breakfast)..."
+                    class="search-input"
+                    aria-label="Search recipes by name or category"
+                >
+                {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if query or selected_category %}
+                <a href="{% url 'recipes:home' %}" class="btn btn-outline">Reset</a>
+            {% endif %}
+        </form>
+
+        <div class="category-pills" aria-label="Filter by category">
+            <a href="{% url 'recipes:home' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+               class="category-pill {% if not selected_category %}active{% endif %}">All Recipes</a>
+            {% for cat in categories %}
+                <a href="{% url 'recipes:home' %}?category={{ cat|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+                   class="category-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if featured_recipe %}
+<section class="featured-section">
+    <div class="container">
+        <article class="featured-card">
+            <div class="featured-media">
+                <a href="{% url 'recipes:recipe_detail' featured_recipe.pk %}">
+                    <img src="{{ featured_recipe.image.url }}" alt="{{ featured_recipe.title }}" class="featured-image">
+                </a>
+            </div>
+            <div class="featured-content">
+                <span class="featured-label">Featured Story &bull; {{ featured_recipe.category }}</span>
+                <h2 class="featured-title">
+                    <a href="{% url 'recipes:recipe_detail' featured_recipe.pk %}">{{ featured_recipe.title }}</a>
+                </h2>
+                <p class="featured-meta">
+                    Prepared in <strong>{{ featured_recipe.cooking_time }} minutes</strong> &middot;
+                    Shared by <strong>{{ featured_recipe.author.username }}</strong>
+                </p>
+                <p class="featured-excerpt">
+                    {% with first_step=featured_recipe.step_list.0 %}
+                        {% if first_step %}{{ first_step|truncatewords:24 }}{% endif %}
+                    {% endwith %}
+                </p>
+                <div class="featured-actions">
+                    <a href="{% url 'recipes:recipe_detail' featured_recipe.pk %}" class="btn btn-primary">View Full Recipe</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endif %}
+
+<section class="catalog-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">
+                {% if selected_category and query %}
+                    {{ selected_category }} recipes matching "{{ query }}"
+                {% elif selected_category %}
+                    {{ selected_category }} Collection
+                {% elif query %}
+                    Results for "{{ query }}"
+                {% else %}
+                    Latest from the Kitchen
+                {% endif %}
+            </h2>
+            <span class="result-count">{{ recipes|length }} recipe{{ recipes|length|pluralize }}</span>
+        </div>
+
+        {% if recipes %}
+            <div class="recipe-grid">
+                {% for recipe in recipes %}
+                    {% include 'recipes/_recipe_card.html' with recipe=recipe favourite_ids=favourite_ids %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No recipes matched your search</h3>
+                <p>Try searching a different dish name or browse all categories.</p>
+                <a href="{% url 'recipes:home' %}" class="btn btn-primary">Browse All Recipes</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

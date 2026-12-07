@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Favourites — RecipeHub{% endblock %}
+
+{% block content %}
+<section class="collection-header">
+    <div class="container collection-header-inner">
+        <div>
+            <p class="kicker">Curated Reading List</p>
+            <h1 class="page-heading">Your Favourite Recipes</h1>
+            <p class="hero-subtext">Dishes you have bookmarked for quick inspiration in the kitchen.</p>
+        </div>
+        <a href="{% url 'recipes:home' %}" class="btn btn-outline">Discover More</a>
+    </div>
+</section>
+
+<section class="catalog-section">
+    <div class="container">
+        {% if recipes %}
+            <div class="recipe-grid">
+                {% for recipe in recipes %}
+                    {% include 'recipes/_recipe_card.html' with recipe=recipe favourite_ids=favourite_ids %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No favourite recipes saved yet</h3>
+                <p>Tap the heart icon on any recipe to bookmark it here.</p>
+                <a href="{% url 'recipes:home' %}" class="btn btn-primary">Browse Recipes</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

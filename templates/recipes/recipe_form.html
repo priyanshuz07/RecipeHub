@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} — RecipeHub{% endblock %}
+
+{% block content %}
+<section class="form-page-section">
+    <div class="container container-narrow">
+        <div class="editorial-form-card">
+            <p class="kicker">RecipeHub Studio</p>
+            <h1 class="form-page-title">{{ page_title }}</h1>
+            <p class="form-page-subtitle">Write clear ingredients and step-by-step instructions (one per line) and upload a crisp food photograph.</p>
+
+            <form method="post" enctype="multipart/form-data" class="styled-form" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors-banner">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Recipe Name</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="field-error">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-group">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="field-error">{{ form.category.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.cooking_time.id_for_label }}" class="form-label">Cooking Time (minutes)</label>
+                        {{ form.cooking_time }}
+                        {% if form.cooking_time.errors %}
+                            <div class="field-error">{{ form.cooking_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.ingredients.id_for_label }}" class="form-label">Ingredients</label>
+                    <p class="field-help">Enter one ingredient per line (e.g. "2 cups rolled oats").</p>
+                    {{ form.ingredients }}
+                    {% if form.ingredients.errors %}
+                        <div class="field-error">{{ form.ingredients.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.preparation_steps.id_for_label }}" class="form-label">Preparation Steps</label>
+                    <p class="field-help">Enter each cooking step on a new line.</p>
+                    {{ form.preparation_steps }}
+                    {% if form.preparation_steps.errors %}
+                        <div class="field-error">{{ form.preparation_steps.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.image.id_for_label }}" class="form-label">Recipe Photograph</label>
+                    <p class="field-help">Accepted formats: JPG, JPEG, PNG, or WEBP (maximum 5 MB).</p>
+                    {{ form.image }}
+                    {% if form.image.errors %}
+                        <div class="field-error">{{ form.image.errors.0 }}</div>
+                    {% endif %}
+
+                    <div class="image-preview-box" id="imagePreviewBox" {% if not is_edit %}style="display:none;"{% endif %}>
+                        <img
+                            id="imagePreview"
+                            src="{% if is_edit and recipe.image %}{{ recipe.image.url }}{% endif %}"
+                            alt="Recipe preview"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+                    <a href="{% if is_edit %}{% url 'recipes:recipe_detail' recipe.pk %}{% else %}{% url 'recipes:home' %}{% endif %}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
